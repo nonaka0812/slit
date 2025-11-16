@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>スロット稼働管理システム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(to right, #38bdf8, #0ea5e9, #0284c7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .menu-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            animation: slideUp 0.5s ease-out;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .menu-card:nth-child(1) { animation-delay: 0s; }
+        .menu-card:nth-child(2) { animation-delay: 0.1s; }
+        .menu-card:nth-child(3) { animation-delay: 0.2s; }
+        .menu-card:nth-child(4) { animation-delay: 0.3s; }
+
+        .menu-card:active {
+            transform: scale(0.98);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .menu-card:hover {
+                transform: scale(1.02);
+                box-shadow: 0 20px 40px rgba(14, 165, 233, 0.2);
+            }
+        }
+
+        .menu-card.green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .menu-card.green:hover {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+        }
+
+        .menu-card.blue {
+            background: linear-gradient(135deg, #3b82f6 0%, #0891b2 100%);
+        }
+
+        .menu-card.blue:hover {
+            background: linear-gradient(135deg, #60a5fa 0%, #22d3ee 100%);
+        }
+
+        .menu-card.purple {
+            background: linear-gradient(135deg, #a855f7 0%, #db2777 100%);
+        }
+
+        .menu-card.purple:hover {
+            background: linear-gradient(135deg, #c084fc 0%, #f472b6 100%);
+        }
+
+        .menu-card.orange {
+            background: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+        }
+
+        .menu-card.orange:hover {
+            background: linear-gradient(135deg, #fb923c 0%, #ef4444 100%);
+        }
+
+        .menu-card .icon {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 0.75rem;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+        }
+
+        .menu-card h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.375rem;
+            color: white;
+            line-height: 1.3;
+        }
+
+        .menu-card p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .menu-card .arrow {
+            position: absolute;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            width: 20px;
+            height: 20px;
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .menu-card:hover .arrow {
+                opacity: 1;
+                transform: translateX(8px);
+            }
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .back-button {
+            padding: 0.625rem;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 44px;
+            min-height: 44px;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .back-button:active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(0.95);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .back-button:hover {
+                background: rgba(255, 255, 255, 0.2);
+            }
+        }
+
+        .back-button svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .page h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: none;
+            -webkit-text-fill-color: white;
+            line-height: 1.2;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.75rem;
+            margin-top: 2rem;
+            padding-bottom: 1rem;
+        }
+
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #38bdf8;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23ffffff' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            padding-right: 2.5rem;
+        }
+
+        .form-group select:focus {
+            outline: none;
+            border-color: #38bdf8;
+            background-color: rgba(255, 255, 255, 0.15);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2338bdf8' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+        }
+
+        .form-group select option {
+            background: #1e293b;
+            color: white;
+        }
+
+        .form-group select:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .output-container {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .output-container h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 0.75rem;
+        }
+
+        .output-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #38bdf8;
+            text-align: center;
+        }
+
+        .machine-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .machine-item {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .machine-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+
+        .machine-thumbnail {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .machine-info {
+            flex: 1;
+        }
+
+        .machine-info h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        .machine-info p {
+            color: #cbd5e1;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+        }
+
+        .machine-link {
+            display: inline-block;
+            color: #38bdf8;
+            text-decoration: none;
+            font-size: 0.875rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .machine-link:hover {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: rgba(56, 189, 248, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .calendar-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .calendar-nav-button {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+            min-width: 44px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calendar-nav-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .calendar-nav-button:active {
+            transform: scale(0.95);
+        }
+
+        .calendar-month {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            padding: 0.75rem 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .calendar-day:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.3;
+        }
+
+        .calendar-day-number {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .calendar-day-amount {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .calendar-day-amount.positive {
+            color: #10b981;
+        }
+
+        .calendar-day-amount.negative {
+            color: #ef4444;
+        }
+
+        .calendar-day-amount.zero {
+            color: #94a3b8;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* タブレットサイズ */
+        @media (min-width: 481px) and (max-width: 768px) {
+            body {
+                padding: 1.5rem;
+            }
+
+            header {
+                margin-bottom: 2.5rem;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            header p {
+                font-size: 1rem;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .menu-card {
+                padding: 2rem;
+            }
+
+            .menu-card .icon {
+                width: 48px;
+                height: 48px;
+            }
+
+            .menu-card h2 {
+                font-size: 1.875rem;
+            }
+
+            .menu-card p {
+                font-size: 1rem;
+            }
+
+            .page h1 {
+                font-size: 2.25rem;
+            }
+
+            .form-container {
+                max-width: 700px;
+            }
+
+            .machine-list {
+                max-width: 800px;
+            }
+
+            .machine-thumbnail {
+                width: 140px;
+                height: 140px;
+            }
+        }
+
+        /* デスクトップサイズ */
+        @media (min-width: 769px) {
+            body {
+                padding: 2rem;
+            }
+
+            header {
+                margin-bottom: 3rem;
+            }
+
+            h1 {
+                font-size: 3.5rem;
+            }
+
+            header p {
+                font-size: 1.125rem;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .menu-card {
+                padding: 2rem;
+                border-radius: 1.5rem;
+            }
+
+            .menu-card .icon {
+                width: 48px;
+                height: 48px;
+                margin-bottom: 1rem;
+            }
+
+            .menu-card h2 {
+                font-size: 1.875rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .menu-card p {
+                font-size: 1rem;
+            }
+
+            .menu-card .arrow {
+                bottom: 1.5rem;
+                right: 1.5rem;
+                width: 24px;
+                height: 24px;
+            }
+
+            .page-header {
+                gap: 1rem;
+                margin-bottom: 2rem;
+            }
+
+            .page h1 {
+                font-size: 2.5rem;
+            }
+
+            .form-container {
+                max-width: 800px;
+            }
+
+            .machine-list {
+                max-width: 900px;
+            }
+
+            .machine-thumbnail {
+                width: 150px;
+                height: 150px;
+            }
+
+            .machine-info h3 {
+                font-size: 1.75rem;
+            }
+
+            footer {
+                font-size: 0.875rem;
+                margin-top: 3rem;
+            }
+        }
+
+        /* 大型デスクトップ */
+        @media (min-width: 1024px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ダッシュボード -->
+        <div id="dashboard" class="page active">
+            <header>
+                <h1>スロット稼働管理システム</h1>
+                <p>プロフェッショナルな稼働管理ツール</p>
+            </header>
+
+            <div class="menu-grid">
+                <div class="menu-card green" onclick="showPage('operation')">
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <h2>稼働開始</h2>
+                    <p>新しいセッションを開始します</p>
+                    <svg class="arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+
+                <div class="menu-card blue" onclick="showPage('expected')">
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                    <h2>期待値を見る</h2>
+                    <p>期待値と統計情報を確認</p>
+                    <svg class="arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+
+                <div class="menu-card purple" onclick="showPage('balance')">
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    <h2>収支表</h2>
+                    <p>収支の詳細を表示</p>
+                    <svg class="arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+
+                <div class="menu-card orange" onclick="showPage('machine')">
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <h2>機種情報</h2>
+                    <p>機種の詳細情報を確認</p>
+                    <svg class="arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 稼働開始 -->
+        <div id="operation" class="page">
+            <div class="page-header">
+                <button class="back-button" onclick="showPage('dashboard')">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+                <h1>稼働開始</h1>
+            </div>
+        </div>
+
+        <!-- 期待値を見る -->
+        <div id="expected" class="page">
+            <div class="page-header">
+                <button class="back-button" onclick="showPage('dashboard')">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+                <h1>期待値を見る</h1>
+            </div>
+
+            <div class="form-container">
+                <div class="form-group">
+                    <label for="machine-name">機種名</label>
+                    <select id="machine-name">
+                        <option value="">機種を選択してください</option>
+                        <option value="甲鉄城のカバネリ">甲鉄城のカバネリ</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="target">ねらい目</label>
+                    <select id="target" disabled>
+                        <option value="">機種を選択してください</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="game-count">ゲーム数</label>
+                    <select id="game-count" disabled>
+                        <option value="">機種とねらい目を選択してください</option>
+                    </select>
+                </div>
+
+                <div class="output-container">
+                    <h3>期待値</h3>
+                    <div class="output-value" id="expected-value">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 収支表 -->
+        <div id="balance" class="page">
+            <div class="page-header">
+                <button class="back-button" onclick="showPage('dashboard')">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+                <h1>収支表</h1>
+            </div>
+
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <button class="calendar-nav-button" onclick="changeMonth(-1)">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="calendar-month" id="calendar-month-year"></div>
+                    <button class="calendar-nav-button" onclick="changeMonth(1)">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="calendar-grid" id="calendar-grid">
+                    <!-- カレンダーがJavaScriptで生成されます -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 機種情報 -->
+        <div id="machine" class="page">
+            <div class="page-header">
+                <button class="back-button" onclick="showPage('dashboard')">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+                <h1>機種情報</h1>
+            </div>
+
+            <div class="machine-list">
+                <div class="machine-item">
+                    <img src="images/KABANERI.jpg" alt="甲鉄城のカバネリ" class="machine-thumbnail">
+                    <div class="machine-info">
+                        <h3>甲鉄城のカバネリ</h3>
+                        <p>パチスロ機種情報</p>
+                        <a href="https://p-town.dmm.com/machines/4160" target="_blank" rel="noopener noreferrer" class="machine-link">DMMぱちタウンで詳細を見る</a>
+                    </div>
+                </div>
+                <div class="machine-item">
+                    <img src="images/tokyogule.jpg" alt="東京喰種" class="machine-thumbnail">
+                    <div class="machine-info">
+                        <h3>東京喰種</h3>
+                        <p>パチスロ機種情報</p>
+                        <a href="https://p-town.dmm.com/machines/4742" target="_blank" rel="noopener noreferrer" class="machine-link">DMMぱちタウンで詳細を見る</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 機種データ
+        const machineData = {
+            '甲鉄城のカバネリ': [
+                '天井狙い（非短縮時）',
+                '天井狙い（駆け抜け後短縮時）',
+                '天井狙い（美馬ST後短縮時）',
+                'ゾーン狙い（非短縮時）',
+                'ゾーン狙い（短縮時）',
+                '朝一 天井狙い'
+            ]
+        };
+
+        // 期待値データ（機種名_ねらい目）
+        const expectedValueData = {
+            '甲鉄城のカバネリ_天井狙い（非短縮時）': [
+                { min: 1, max: 9, value: -895 },
+                { min: 10, max: 19, value: -723 },
+                { min: 20, max: 29, value: -599 },
+                { min: 30, max: 39, value: -428 },
+                { min: 40, max: 49, value: -228 },
+                { min: 50, max: 59, value: -13 },
+                { min: 60, max: 69, value: 208 },
+                { min: 70, max: 79, value: 436 },
+                { min: 80, max: 89, value: 662 },
+                { min: 90, max: 99, value: 648 },
+                { min: 100, max: 109, value: -654 },
+                { min: 110, max: 119, value: -514 },
+                { min: 120, max: 129, value: -362 },
+                { min: 130, max: 139, value: -101 },
+                { min: 140, max: 149, value: 58 },
+                { min: 150, max: 159, value: 207 },
+                { min: 160, max: 169, value: 368 },
+                { min: 170, max: 179, value: 580 },
+                { min: 180, max: 189, value: 790 },
+                { min: 190, max: 199, value: 1004 },
+                { min: 200, max: 209, value: 1203 },
+                { min: 210, max: 219, value: 1382 },
+                { min: 220, max: 229, value: 1524 },
+                { min: 230, max: 239, value: 1631 },
+                { min: 240, max: 249, value: 1517 },
+                { min: 250, max: 259, value: -843 },
+                { min: 260, max: 269, value: -1078 },
+                { min: 270, max: 279, value: -1036 },
+                { min: 280, max: 289, value: -780 },
+                { min: 290, max: 299, value: -616 },
+                { min: 300, max: 309, value: -467 },
+                { min: 310, max: 319, value: -352 },
+                { min: 320, max: 329, value: -286 },
+                { min: 330, max: 339, value: -208 },
+                { min: 340, max: 349, value: -93 },
+                { min: 350, max: 359, value: 66 },
+                { min: 360, max: 369, value: 220 },
+                { min: 370, max: 379, value: 388 },
+                { min: 380, max: 389, value: 560 },
+                { min: 390, max: 399, value: 736 },
+                { min: 400, max: 409, value: 904 },
+                { min: 410, max: 419, value: 1051 },
+                { min: 420, max: 429, value: 1148 },
+                { min: 430, max: 439, value: 1239 },
+                { min: 440, max: 449, value: 1302 },
+                { min: 450, max: 459, value: 702 },
+                { min: 460, max: 469, value: 760 },
+                { min: 470, max: 479, value: 906 },
+                { min: 480, max: 489, value: 1108 },
+                { min: 490, max: 499, value: 1282 },
+                { min: 500, max: 509, value: 1422 },
+                { min: 510, max: 519, value: 1541 },
+                { min: 520, max: 529, value: 1639 },
+                { min: 530, max: 539, value: 1733 },
+                { min: 540, max: 549, value: 1854 },
+                { min: 550, max: 559, value: 2010 },
+                { min: 560, max: 569, value: 2193 },
+                { min: 570, max: 579, value: 2379 },
+                { min: 580, max: 589, value: 2569 },
+                { min: 590, max: 599, value: 2759 },
+                { min: 600, max: 609, value: 2938 },
+                { min: 610, max: 619, value: 3098 },
+                { min: 620, max: 629, value: 3225 },
+                { min: 630, max: 639, value: 3369 },
+                { min: 640, max: 649, value: 3480 },
+                { min: 650, max: 659, value: 2967 },
+                { min: 660, max: 669, value: 2964 },
+                { min: 670, max: 679, value: 3115 },
+                { min: 680, max: 689, value: 3353 },
+                { min: 690, max: 699, value: 3556 },
+                { min: 700, max: 709, value: 3759 },
+                { min: 710, max: 719, value: 3936 },
+                { min: 720, max: 729, value: 4085 },
+                { min: 730, max: 739, value: 4211 },
+                { min: 740, max: 749, value: 4397 },
+                { min: 750, max: 759, value: 4608 },
+                { min: 760, max: 769, value: 4822 },
+                { min: 770, max: 779, value: 5044 },
+                { min: 780, max: 789, value: 5261 },
+                { min: 790, max: 799, value: 5479 },
+                { min: 800, max: 809, value: 5719 },
+                { min: 810, max: 819, value: 5919 },
+                { min: 820, max: 829, value: 6118 },
+                { min: 830, max: 839, value: 6283 },
+                { min: 840, max: 849, value: 6488 },
+                { min: 850, max: 859, value: 6718 },
+                { min: 860, max: 869, value: 6972 },
+                { min: 870, max: 879, value: 7234 },
+                { min: 880, max: 889, value: 7489 },
+                { min: 890, max: 899, value: 7757 },
+                { min: 900, max: 909, value: 8002 },
+                { min: 910, max: 919, value: 8279 },
+                { min: 920, max: 929, value: 8548 },
+                { min: 930, max: 939, value: 8793 },
+                { min: 940, max: 949, value: 9084 },
+                { min: 950, max: 959, value: 9357 },
+                { min: 960, max: 969, value: 9634 },
+                { min: 970, max: 979, value: 9933 },
+                { min: 980, max: 989, value: 10222 },
+                { min: 990, max: 999, value: 10492 },
+                { min: 1000, max: Infinity, value: 11189 }
+            ],
+            '甲鉄城のカバネリ_天井狙い（駆け抜け後短縮時）': [
+                { min: 1, max: 9, value: -327 },
+                { min: 10, max: 19, value: -156 },
+                { min: 20, max: 29, value: -38 },
+                { min: 30, max: 39, value: 115 },
+                { min: 40, max: 49, value: 316 },
+                { min: 50, max: 59, value: 529 },
+                { min: 60, max: 69, value: 740 },
+                { min: 70, max: 79, value: 968 },
+                { min: 80, max: 89, value: 1195 },
+                { min: 90, max: 99, value: 1230 },
+                { min: 100, max: 109, value: 183 },
+                { min: 110, max: 119, value: 322 },
+                { min: 120, max: 129, value: 465 },
+                { min: 130, max: 139, value: 692 },
+                { min: 140, max: 149, value: 839 },
+                { min: 150, max: 159, value: 1006 },
+                { min: 160, max: 169, value: 1167 },
+                { min: 170, max: 179, value: 1369 },
+                { min: 180, max: 189, value: 1581 },
+                { min: 190, max: 199, value: 1788 },
+                { min: 200, max: 209, value: 1977 },
+                { min: 210, max: 219, value: 2158 },
+                { min: 220, max: 229, value: 2284 },
+                { min: 230, max: 239, value: 2428 },
+                { min: 240, max: 249, value: 2443 },
+                { min: 250, max: 259, value: 1301 },
+                { min: 260, max: 269, value: 1322 },
+                { min: 270, max: 279, value: 1490 },
+                { min: 280, max: 289, value: 1737 },
+                { min: 290, max: 299, value: 1905 },
+                { min: 300, max: 309, value: 2060 },
+                { min: 310, max: 319, value: 2203 },
+                { min: 320, max: 329, value: 2334 },
+                { min: 330, max: 339, value: 2474 },
+                { min: 340, max: 349, value: 2628 },
+                { min: 350, max: 359, value: 2796 },
+                { min: 360, max: 369, value: 2991 },
+                { min: 370, max: 379, value: 3208 },
+                { min: 380, max: 389, value: 3420 },
+                { min: 390, max: 399, value: 3646 },
+                { min: 400, max: 409, value: 3844 },
+                { min: 410, max: 419, value: 4044 },
+                { min: 420, max: 429, value: 4194 },
+                { min: 430, max: 439, value: 4354 },
+                { min: 440, max: 449, value: 4523 },
+                { min: 450, max: 459, value: 4585 },
+                { min: 460, max: 469, value: 4756 },
+                { min: 470, max: 479, value: 4976 },
+                { min: 480, max: 489, value: 5193 },
+                { min: 490, max: 499, value: 5425 },
+                { min: 500, max: 509, value: 5666 },
+                { min: 510, max: 519, value: 5880 },
+                { min: 520, max: 529, value: 6086 },
+                { min: 530, max: 539, value: 6285 },
+                { min: 540, max: 549, value: 6494 },
+                { min: 550, max: 559, value: 6706 },
+                { min: 560, max: 569, value: 6961 },
+                { min: 570, max: 579, value: 7211 },
+                { min: 580, max: 589, value: 7469 },
+                { min: 590, max: 599, value: 7718 },
+                { min: 600, max: 609, value: 7981 },
+                { min: 610, max: 619, value: 8242 },
+                { min: 620, max: 629, value: 8504 },
+                { min: 630, max: 639, value: 8767 },
+                { min: 640, max: 649, value: 9005 },
+                { min: 650, max: Infinity, value: 9014 }
+            ],
+            '甲鉄城のカバネリ_天井狙い（美馬ST後短縮時）': [
+                { min: 1, max: 9, value: -1400 },
+                { min: 10, max: 19, value: -1231 },
+                { min: 20, max: 29, value: -1111 },
+                { min: 30, max: 39, value: -949 },
+                { min: 40, max: 49, value: -757 },
+                { min: 50, max: 59, value: -535 },
+                { min: 60, max: 69, value: -312 },
+                { min: 70, max: 79, value: -92 },
+                { min: 80, max: 89, value: 143 },
+                { min: 90, max: 99, value: 179 },
+                { min: 100, max: 109, value: -729 },
+                { min: 110, max: 119, value: -579 },
+                { min: 120, max: 129, value: -416 },
+                { min: 130, max: 139, value: -206 },
+                { min: 140, max: 149, value: -33 },
+                { min: 150, max: 159, value: 117 },
+                { min: 160, max: 169, value: 308 },
+                { min: 170, max: 179, value: 514 },
+                { min: 180, max: 189, value: 726 },
+                { min: 190, max: 199, value: 934 },
+                { min: 200, max: 209, value: 1143 },
+                { min: 210, max: 219, value: 1321 },
+                { min: 220, max: 229, value: 1480 },
+                { min: 230, max: 239, value: 1617 },
+                { min: 240, max: 249, value: 1663 },
+                { min: 250, max: 259, value: 769 },
+                { min: 260, max: 269, value: 869 },
+                { min: 270, max: 279, value: 1043 },
+                { min: 280, max: 289, value: 1308 },
+                { min: 290, max: 299, value: 1508 },
+                { min: 300, max: 309, value: 1689 },
+                { min: 310, max: 319, value: 1827 },
+                { min: 320, max: 329, value: 1965 },
+                { min: 330, max: 339, value: 2086 },
+                { min: 340, max: 349, value: 2277 },
+                { min: 350, max: 359, value: 2473 },
+                { min: 360, max: 369, value: 2691 },
+                { min: 370, max: 379, value: 2895 },
+                { min: 380, max: 389, value: 3109 },
+                { min: 390, max: 399, value: 3309 },
+                { min: 400, max: 409, value: 3513 },
+                { min: 410, max: 419, value: 3730 },
+                { min: 420, max: 429, value: 3932 },
+                { min: 430, max: 439, value: 4119 },
+                { min: 440, max: 449, value: 4326 },
+                { min: 450, max: 459, value: 4404 },
+                { min: 460, max: 469, value: 4609 },
+                { min: 470, max: 479, value: 4818 },
+                { min: 480, max: 489, value: 5059 },
+                { min: 490, max: 499, value: 5296 },
+                { min: 500, max: 509, value: 5531 },
+                { min: 510, max: 519, value: 5753 },
+                { min: 520, max: 529, value: 5966 },
+                { min: 530, max: 539, value: 6181 },
+                { min: 540, max: 549, value: 6435 },
+                { min: 550, max: 559, value: 6699 },
+                { min: 560, max: 569, value: 6961 },
+                { min: 570, max: 579, value: 7233 },
+                { min: 580, max: 589, value: 7500 },
+                { min: 590, max: 599, value: 7761 },
+                { min: 600, max: 609, value: 8034 },
+                { min: 610, max: 619, value: 8286 },
+                { min: 620, max: 629, value: 8554 },
+                { min: 630, max: 639, value: 8830 },
+                { min: 640, max: 649, value: 9088 },
+                { min: 650, max: Infinity, value: 8912 }
+            ],
+            '甲鉄城のカバネリ_ゾーン狙い（非短縮時）': [
+                { min: 70, max: 79, value: 199 },
+                { min: 80, max: 89, value: 439 },
+                { min: 90, max: 159, value: 742 },
+                { min: 160, max: 169, value: 270 },
+                { min: 170, max: 179, value: 492 },
+                { min: 180, max: 189, value: 711 },
+                { min: 190, max: Infinity, value: 935 }
+            ],
+            '甲鉄城のカバネリ_ゾーン狙い（短縮時）': [
+                { min: 70, max: 79, value: 41 },
+                { min: 80, max: 89, value: 345 },
+                { min: 90, max: 199, value: 578 },
+                { min: 200, max: 209, value: -234 },
+                { min: 210, max: 219, value: -59 },
+                { min: 220, max: 229, value: 91 },
+                { min: 230, max: 239, value: 214 },
+                { min: 240, max: Infinity, value: 517 }
+            ],
+            '甲鉄城のカバネリ_朝一 天井狙い': [
+                { min: 1, max: 9, value: -793 },
+                { min: 10, max: 19, value: -525 },
+                { min: 20, max: 29, value: -286 },
+                { min: 30, max: 39, value: -53 },
+                { min: 40, max: 49, value: 169 },
+                { min: 50, max: 59, value: 397 },
+                { min: 60, max: 69, value: 620 },
+                { min: 70, max: 79, value: 642 },
+                { min: 80, max: 89, value: 472 },
+                { min: 90, max: 99, value: 195 },
+                { min: 100, max: 109, value: 92 },
+                { min: 110, max: 119, value: 270 },
+                { min: 120, max: 129, value: 441 },
+                { min: 130, max: 139, value: 582 },
+                { min: 140, max: 149, value: 753 },
+                { min: 150, max: 159, value: 938 },
+                { min: 160, max: 169, value: 1151 },
+                { min: 170, max: 179, value: 1360 },
+                { min: 180, max: 189, value: 1567 },
+                { min: 190, max: 199, value: 1777 },
+                { min: 200, max: 209, value: 1936 },
+                { min: 210, max: 219, value: 2082 },
+                { min: 220, max: 229, value: 2042 },
+                { min: 230, max: 239, value: 1793 },
+                { min: 240, max: 249, value: 1441 },
+                { min: 250, max: 259, value: 1217 },
+                { min: 260, max: 269, value: 1376 },
+                { min: 270, max: 279, value: 1589 },
+                { min: 280, max: 289, value: 1803 },
+                { min: 290, max: 299, value: 1964 },
+                { min: 300, max: 309, value: 2078 },
+                { min: 310, max: 319, value: 2213 },
+                { min: 320, max: 329, value: 2365 },
+                { min: 330, max: 339, value: 2542 },
+                { min: 340, max: 349, value: 2725 },
+                { min: 350, max: 359, value: 2914 },
+                { min: 360, max: 369, value: 3106 },
+                { min: 370, max: 379, value: 3301 },
+                { min: 380, max: 389, value: 3497 },
+                { min: 390, max: 399, value: 3696 },
+                { min: 400, max: 409, value: 3882 },
+                { min: 410, max: 419, value: 4028 },
+                { min: 420, max: 429, value: 4194 },
+                { min: 430, max: 439, value: 4311 },
+                { min: 440, max: 449, value: 4461 },
+                { min: 450, max: 459, value: 4590 },
+                { min: 460, max: 469, value: 4808 },
+                { min: 470, max: 479, value: 5045 },
+                { min: 480, max: 489, value: 5273 },
+                { min: 490, max: 499, value: 5488 },
+                { min: 500, max: 509, value: 5695 },
+                { min: 510, max: 519, value: 5913 },
+                { min: 520, max: 529, value: 6109 },
+                { min: 530, max: 539, value: 6325 },
+                { min: 540, max: 549, value: 6559 },
+                { min: 550, max: 559, value: 6792 },
+                { min: 560, max: 569, value: 7030 },
+                { min: 570, max: 579, value: 7302 },
+                { min: 580, max: 589, value: 7517 },
+                { min: 590, max: 599, value: 7794 },
+                { min: 600, max: 609, value: 8031 },
+                { min: 610, max: 619, value: 8300 },
+                { min: 620, max: 629, value: 8452 },
+                { min: 630, max: 639, value: 8413 },
+                { min: 640, max: 649, value: 8084 },
+                { min: 650, max: 659, value: 6389 },
+                { min: 660, max: 669, value: 5196 },
+                { min: 670, max: 679, value: 4867 },
+                { min: 680, max: 689, value: 4930 },
+                { min: 690, max: 699, value: 5116 },
+                { min: 700, max: 709, value: 5198 },
+                { min: 710, max: 719, value: 5267 },
+                { min: 720, max: 729, value: 4918 },
+                { min: 730, max: 739, value: 4287 },
+                { min: 740, max: 749, value: 4408 },
+                { min: 750, max: 759, value: 4553 },
+                { min: 760, max: 769, value: 4785 },
+                { min: 770, max: 779, value: 5050 },
+                { min: 780, max: 789, value: 5306 },
+                { min: 790, max: 799, value: 5459 },
+                { min: 800, max: 809, value: 5710 },
+                { min: 810, max: 819, value: 5725 },
+                { min: 820, max: 829, value: 5945 },
+                { min: 830, max: 839, value: 5931 },
+                { min: 840, max: 849, value: 6218 },
+                { min: 850, max: 859, value: 6464 },
+                { min: 860, max: 869, value: 6487 },
+                { min: 870, max: 879, value: 6526 },
+                { min: 880, max: 889, value: 6503 },
+                { min: 890, max: 899, value: 6853 },
+                { min: 900, max: 909, value: 7126 },
+                { min: 910, max: 919, value: 7296 },
+                { min: 920, max: 929, value: 7671 },
+                { min: 930, max: 939, value: 7924 },
+                { min: 940, max: 949, value: 7986 },
+                { min: 950, max: 959, value: 8257 },
+                { min: 960, max: 969, value: 8583 },
+                { min: 970, max: 979, value: 8673 },
+                { min: 980, max: 989, value: 9135 },
+                { min: 990, max: 999, value: 9586 },
+                { min: 1000, max: Infinity, value: 10177 }
+            ]
+        };
+
+        // ゲーム数の選択肢を更新する関数
+        function updateGameCountOptions(machineName, target) {
+            const gameCountSelect = document.getElementById('game-count');
+            
+            if (!machineName || !target) {
+                gameCountSelect.innerHTML = '<option value="">機種とねらい目を選択してください</option>';
+                gameCountSelect.disabled = true;
+                return;
+            }
+
+            const key = machineName + '_' + target;
+            const data = expectedValueData[key];
+
+            if (!data) {
+                gameCountSelect.innerHTML = '<option value="">データがありません</option>';
+                gameCountSelect.disabled = true;
+                return;
+            }
+
+            // 選択肢をクリア
+            gameCountSelect.innerHTML = '<option value="">ゲーム数を選択してください</option>';
+
+            // 期待値データから範囲を取得して選択肢を生成
+            data.forEach(function(range) {
+                const option = document.createElement('option');
+                let label;
+                if (range.max === Infinity) {
+                    label = range.min + '～';
+                } else {
+                    label = range.min + '～' + range.max;
+                }
+                option.value = range.min; // 範囲の最小値を使用
+                option.textContent = label;
+                gameCountSelect.appendChild(option);
+            });
+
+            gameCountSelect.disabled = false;
+        }
+
+        // 期待値を取得する関数
+        function getExpectedValue(machineName, target, gameCount) {
+            if (!machineName || !target || !gameCount) {
+                return null;
+            }
+
+            const key = machineName + '_' + target;
+            const data = expectedValueData[key];
+
+            if (!data) {
+                return null;
+            }
+
+            const gameNum = parseInt(gameCount);
+            if (isNaN(gameNum) || gameNum < 1) {
+                return null;
+            }
+
+            // ゲーム数に該当する範囲を検索
+            for (let i = 0; i < data.length; i++) {
+                if (gameNum >= data[i].min && (data[i].max === Infinity || gameNum <= data[i].max)) {
+                    return data[i].value;
+                }
+            }
+
+            return null;
+        }
+
+        // 期待値を表示する関数
+        function updateExpectedValue() {
+            const machineName = document.getElementById('machine-name').value;
+            const target = document.getElementById('target').value;
+            const gameCount = document.getElementById('game-count').value;
+            const outputElement = document.getElementById('expected-value');
+
+            const expectedValue = getExpectedValue(machineName, target, gameCount);
+
+            if (expectedValue !== null) {
+                const formattedValue = expectedValue >= 0 
+                    ? '¥' + expectedValue.toLocaleString() 
+                    : '-¥' + Math.abs(expectedValue).toLocaleString();
+                outputElement.textContent = formattedValue;
+                
+                // 期待値が正の場合は緑、負の場合は赤に色を変更
+                if (expectedValue >= 0) {
+                    outputElement.style.color = '#10b981';
+                } else {
+                    outputElement.style.color = '#ef4444';
+                }
+            } else {
+                outputElement.textContent = '-';
+                outputElement.style.color = '#38bdf8';
+            }
+        }
+
+        function showPage(pageId) {
+            // すべてのページを非表示
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // 選択されたページを表示
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            // 収支表ページが表示されたらカレンダーを生成
+            if (pageId === 'balance') {
+                renderCalendar();
+            }
+        }
+
+        // カレンダー関連の変数
+        let currentDate = new Date();
+        let balanceData = {}; // 日付をキー、収支を値とするオブジェクト
+
+        // カレンダーを生成する関数
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            // 月と年の表示を更新
+            const monthYearElement = document.getElementById('calendar-month-year');
+            if (monthYearElement) {
+                monthYearElement.textContent = `${year}年${month + 1}月`;
+            }
+
+            // カレンダーグリッドを取得
+            const calendarGrid = document.getElementById('calendar-grid');
+            if (!calendarGrid) return;
+
+            // グリッドをクリア
+            calendarGrid.innerHTML = '';
+
+            // 曜日ヘッダーを追加
+            const dayHeaders = ['日', '月', '火', '水', '木', '金', '土'];
+            dayHeaders.forEach(day => {
+                const header = document.createElement('div');
+                header.className = 'calendar-day-header';
+                header.textContent = day;
+                calendarGrid.appendChild(header);
+            });
+
+            // 月の最初の日を取得
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDate = new Date(firstDay);
+            startDate.setDate(startDate.getDate() - firstDay.getDay());
+
+            // カレンダーの日付を生成（6週間分）
+            for (let i = 0; i < 42; i++) {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + i);
+                
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                
+                // 他の月の日付かどうか
+                if (date.getMonth() !== month) {
+                    dayElement.classList.add('other-month');
+                }
+
+                // 日付番号
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'calendar-day-number';
+                dayNumber.textContent = date.getDate();
+                dayElement.appendChild(dayNumber);
+
+                // 収支データを表示
+                const dateKey = formatDateKey(date);
+                const amount = balanceData[dateKey] || 0;
+                
+                if (amount !== 0) {
+                    const amountElement = document.createElement('div');
+                    amountElement.className = 'calendar-day-amount';
+                    if (amount > 0) {
+                        amountElement.classList.add('positive');
+                        amountElement.textContent = '+' + amount.toLocaleString();
+                    } else {
+                        amountElement.classList.add('negative');
+                        amountElement.textContent = amount.toLocaleString();
+                    }
+                    dayElement.appendChild(amountElement);
+                } else {
+                    const amountElement = document.createElement('div');
+                    amountElement.className = 'calendar-day-amount zero';
+                    amountElement.textContent = '-';
+                    dayElement.appendChild(amountElement);
+                }
+
+                calendarGrid.appendChild(dayElement);
+            }
+        }
+
+        // 日付をキー形式に変換（YYYY-MM-DD）
+        function formatDateKey(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // 月を変更する関数
+        function changeMonth(direction) {
+            currentDate.setMonth(currentDate.getMonth() + direction);
+            renderCalendar();
+        }
+
+        // 機種名が変更されたときの処理
+        document.addEventListener('DOMContentLoaded', function() {
+            const machineSelect = document.getElementById('machine-name');
+            const targetSelect = document.getElementById('target');
+            const gameCountSelect = document.getElementById('game-count');
+
+            if (machineSelect && targetSelect) {
+                machineSelect.addEventListener('change', function() {
+                    const selectedMachine = this.value;
+                    
+                    // ねらい目の選択肢をクリア
+                    targetSelect.innerHTML = '<option value="">ねらい目を選択してください</option>';
+                    
+                    if (selectedMachine && machineData[selectedMachine]) {
+                        // 選択された機種のねらい目を追加
+                        machineData[selectedMachine].forEach(function(target) {
+                            const option = document.createElement('option');
+                            option.value = target;
+                            option.textContent = target;
+                            targetSelect.appendChild(option);
+                        });
+                        targetSelect.disabled = false;
+                    } else {
+                        targetSelect.disabled = true;
+                    }
+                    
+                    // ゲーム数の選択肢をクリア
+                    updateGameCountOptions(selectedMachine, '');
+                    
+                    // 期待値を更新
+                    updateExpectedValue();
+                });
+
+                // ねらい目が変更されたときの処理
+                targetSelect.addEventListener('change', function() {
+                    const selectedMachine = machineSelect.value;
+                    const selectedTarget = this.value;
+                    
+                    // ゲーム数の選択肢を更新
+                    updateGameCountOptions(selectedMachine, selectedTarget);
+                    
+                    // 期待値を更新
+                    updateExpectedValue();
+                });
+
+                // ゲーム数が変更されたときの処理
+                if (gameCountSelect) {
+                    gameCountSelect.addEventListener('change', function() {
+                        updateExpectedValue();
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
