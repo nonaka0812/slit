@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>スロット稼働管理システム</title>
+    <title>スロット百市専業部隊</title>
     <style>
         * {
             margin: 0;
@@ -277,6 +277,8 @@
             background-repeat: no-repeat;
             background-position: right 1rem center;
             padding-right: 2.5rem;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
 
         .form-group select:focus {
@@ -1432,6 +1434,39 @@
             const gameCountSelect = document.getElementById('game-count');
 
             if (machineSelect && targetSelect) {
+                // モバイルでのselect操作時のスクロールを防ぐ
+                function preventScrollOnFocus(element) {
+                    let scrollPosition = 0;
+                    
+                    element.addEventListener('touchstart', function(e) {
+                        scrollPosition = window.scrollY || window.pageYOffset;
+                    }, { passive: true });
+                    
+                    element.addEventListener('focus', function(e) {
+                        // モバイルでの自動スクロールを防ぐ
+                        setTimeout(function() {
+                            if (scrollPosition !== undefined) {
+                                window.scrollTo(0, scrollPosition);
+                            }
+                        }, 0);
+                    }, { passive: false });
+                    
+                    element.addEventListener('blur', function(e) {
+                        // フォーカスが外れた後もスクロール位置を保持
+                        setTimeout(function() {
+                            if (scrollPosition !== undefined) {
+                                window.scrollTo(0, scrollPosition);
+                            }
+                        }, 100);
+                    }, { passive: false });
+                }
+
+                preventScrollOnFocus(machineSelect);
+                preventScrollOnFocus(targetSelect);
+                if (gameCountSelect) {
+                    preventScrollOnFocus(gameCountSelect);
+                }
+
                 machineSelect.addEventListener('change', function() {
                     const selectedMachine = this.value;
                     
@@ -1481,4 +1516,7 @@
     </script>
 </body>
 </html>
+
+
+
 
